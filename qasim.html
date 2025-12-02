@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qasim Weather Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+            color: black;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: black;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: black;
+            color: white;
+            border: 2px solid black;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: normal;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: white;
+            color: black;
+        }
+
+        button:active {
+            background: #333;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #ddd;
+            border-top: 4px solid black;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f5f5f5;
+            border: 2px solid black;
+            border-radius: 4px;
+            color: black;
+            display: none;
+            white-space: pre-line;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .weather-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .weather-grid.show {
+            display: grid;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .weather-card {
+            background: white;
+            border: 2px solid black;
+            border-radius: 4px;
+            padding: 20px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .weather-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .weather-card.loading {
+            opacity: 0.6;
+        }
+
+        .weather-card.error {
+            border-color: black;
+            background: #f5f5f5;
+        }
+
+        .governorate-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 4px;
+        }
+
+        .city-name {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .weather-data {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+        }
+
+        .data-label {
+            font-size: 13px;
+            color: #666;
+            font-weight: normal;
+            text-transform: uppercase;
+        }
+
+        .data-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: black;
+        }
+
+        .temp-min {
+            color: black;
+        }
+
+        .temp-max {
+            color: black;
+        }
+
+        .description {
+            color: black;
+            text-transform: capitalize;
+        }
+
+        .copy-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 14px 28px;
+            background: black;
+            color: white;
+            font-size: 22px;
+        }
+
+        .copy-button:hover {
+            background: white;
+            color: black;
+        }
+
+        .progress-info {
+            text-align: center;
+            margin-top: 16px;
+            color: #666;
+            font-size: 15px;
+        }
+
+        .date-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .date-input {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid black;
+            border-radius: 4px;
+            background: white;
+            color: black;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .date-input:hover {
+            background: #f5f5f5;
+        }
+
+        .date-input:focus {
+            outline: none;
+            background: white;
+        }
+
+        .button-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .date-label {
+            display: block;
+            color: black;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Qasim Weather Checker</h1>
+            <p class="subtitle">This is a weather checker for Qasim's Video editing job ONLY</p>
+            <p class="subtitle">select today or a future date ONLY</p>
+        </div>
+        
+        <div class="date-container">
+            <label for="dateInput" class="date-label">Select Date</label>
+            <input type="date" id="dateInput" class="date-input" />
+            <div class="button-container">
+                <button id="fetchBtn" onclick="fetchAllWeather()">Get Weather Data</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;" id="loadingText">Fetching weather data for all governorates...</p>
+            <div class="progress-info" id="progressInfo"></div>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="weather-grid" id="weatherGrid">
+        </div>
+
+        <button class="copy-button" id="copyBtn" onclick="copyAllWeatherText()" style="display: none;">Copy All Weather Data</button>
+    </div>
+
+    <script>
+        // Initialize date input to today
+        window.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('dateInput');
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            dateInput.value = todayStr;
+            dateInput.min = todayStr;
+            
+            // Allow Enter key to fetch weather
+            dateInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    fetchAllWeather();
+                }
+            });
+        });
+
+        const GOVERNORATES = [
+            { name: 'Baghdad', city: 'Baghdad', lat: 33.3152, lon: 44.3661 },
+            { name: 'Basra', city: 'Basra', lat: 30.5081, lon: 47.7804 },
+            { name: 'Nineveh', city: 'Mosul', lat: 36.3450, lon: 43.1450 },
+            { name: 'Erbil', city: 'Erbil', lat: 36.1911, lon: 44.0092 },
+            { name: 'Najaf', city: 'Najaf', lat: 32.0297, lon: 44.3467 },
+            { name: 'Karbala', city: 'Karbala', lat: 32.6167, lon: 44.0333 },
+            { name: 'Babylon', city: 'Hillah', lat: 32.4817, lon: 44.4328 },
+            { name: 'Diyala', city: 'Baqubah', lat: 33.7481, lon: 44.6439 },
+            { name: 'Wasit', city: 'Kut', lat: 32.5128, lon: 45.8181 },
+            { name: 'Maysan', city: 'Amarah', lat: 31.8353, lon: 47.1447 },
+            { name: 'Dhi Qar', city: 'Nasiriyah', lat: 31.0500, lon: 46.2667 },
+            { name: 'Muthanna', city: 'Samawah', lat: 31.3319, lon: 45.2944 },
+            { name: 'Qadisiyyah', city: 'Diwaniyah', lat: 31.9892, lon: 44.9247 },
+            { name: 'Anbar', city: 'Ramadi', lat: 33.4206, lon: 43.3078 },
+            { name: 'Salah al-Din', city: 'Tikrit', lat: 34.5983, lon: 43.6781 },
+            { name: 'Kirkuk', city: 'Kirkuk', lat: 35.4681, lon: 44.3922 },
+            { name: 'Sulaymaniyah', city: 'Sulaymaniyah', lat: 35.5613, lon: 45.3151 },
+            { name: 'Dohuk', city: 'Dohuk', lat: 36.8671, lon: 42.9884 }
+        ];
+
+        async function fetchAllWeather() {
+            const dateInput = document.getElementById('dateInput');
+            const selectedDate = dateInput.value;
+            
+            if (!selectedDate) {
+                showError('Please select a date first');
+                return;
+            }
+
+            const selectedDateObj = new Date(selectedDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            selectedDateObj.setHours(0, 0, 0, 0);
+            
+            const daysDifference = Math.ceil((selectedDateObj - today) / (1000 * 60 * 60 * 24));
+            
+            if (daysDifference < 0) {
+                showError('Please select today or a future date you dummy go back and select the right date again! Its simple! You cant read the instructions? its on the top of the page!');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const grid = document.getElementById('weatherGrid');
+            const copyBtn = document.getElementById('copyBtn');
+            const progressInfo = document.getElementById('progressInfo');
+
+            error.classList.remove('show');
+            grid.classList.remove('show');
+            copyBtn.style.display = 'none';
+            grid.innerHTML = '';
+            
+            const dateObj = new Date(selectedDate);
+            const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('loadingText').textContent = `Fetching weather data for ${dateStr}...`;
+            
+            loading.classList.add('show');
+            document.getElementById('fetchBtn').disabled = true;
+            
+
+            GOVERNORATES.forEach((gov, index) => {
+                const card = document.createElement('div');
+                card.id = `card-${index}`;
+                card.className = 'weather-card loading';
+                card.innerHTML = `
+                    <div class="governorate-name">${gov.name}</div>
+                    <div class="city-name">${gov.city}</div>
+                    <div class="weather-data">
+                        <div class="data-row">
+                            <span class="data-label">High Temp</span>
+                            <span class="data-value temp-max">-</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Low Temp</span>
+                            <span class="data-value temp-min">-</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Sky Description</span>
+                            <span class="data-value description">-</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            grid.classList.add('show');
+
+            const weatherData = [];
+            let completed = 0;
+
+            for (let i = 0; i < GOVERNORATES.length; i++) {
+                const gov = GOVERNORATES[i];
+                const card = document.getElementById(`card-${i}`);
+
+                try {
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${gov.lat}&longitude=${gov.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&start_date=${selectedDate}&end_date=${selectedDate}`;
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const minTemp = Math.round(data.daily.temperature_2m_min[0]);
+                    const maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+                    const weatherCode = data.daily.weather_code[0];
+                    const description = getWeatherDescription(weatherCode);
+                    card.querySelector('.temp-min').textContent = `${minTemp}°C`;
+                    card.querySelector('.temp-max').textContent = `${maxTemp}°C`;
+                    card.querySelector('.description').textContent = description;
+                    card.classList.remove('loading');
+
+                    weatherData.push({
+                        governorate: gov.name,
+                        city: gov.city,
+                        date: selectedDate,
+                        minTemp,
+                        maxTemp,
+                        description
+                    });
+                } catch (err) {
+                    card.classList.remove('loading');
+                    card.classList.add('error');
+                    card.querySelector('.temp-min').textContent = 'N/A';
+                    card.querySelector('.temp-max').textContent = 'N/A';
+                    card.querySelector('.description').textContent = 'N/A';
+                    weatherData.push({
+                        governorate: gov.name,
+                        city: gov.city,
+                        minTemp: 'N/A',
+                        maxTemp: 'N/A',
+                        description: 'N/A',
+                        error: true
+                    });
+                }
+
+                completed++;
+                progressInfo.textContent = `Loading... ${completed}/${GOVERNORATES.length} governorates`;
+
+                if (i < GOVERNORATES.length - 1) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                }
+            }
+
+            loading.classList.remove('show');
+            document.getElementById('fetchBtn').disabled = false;
+            copyBtn.style.display = 'block';
+            window.weatherData = weatherData;
+        }
+
+        function getWeatherDescription(code) {
+            const weatherCodes = {
+                0: 'Clear sky',
+                1: 'Mainly clear',
+                2: 'Partly cloudy',
+                3: 'Overcast',
+                45: 'Foggy',
+                48: 'Depositing rime fog',
+                51: 'Light drizzle',
+                53: 'Moderate drizzle',
+                55: 'Dense drizzle',
+                56: 'Light freezing drizzle',
+                57: 'Dense freezing drizzle',
+                61: 'Slight rain',
+                63: 'Moderate rain',
+                65: 'Heavy rain',
+                66: 'Light freezing rain',
+                67: 'Heavy freezing rain',
+                71: 'Slight snow fall',
+                73: 'Moderate snow fall',
+                75: 'Heavy snow fall',
+                77: 'Snow grains',
+                80: 'Slight rain showers',
+                81: 'Moderate rain showers',
+                82: 'Violent rain showers',
+                85: 'Slight snow showers',
+                86: 'Heavy snow showers',
+                95: 'Thunderstorm',
+                96: 'Thunderstorm with slight hail',
+                99: 'Thunderstorm with heavy hail'
+            };
+            return weatherCodes[code] || 'Unknown';
+        }
+
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = message;
+            error.classList.add('show');
+        }
+
+        function copyAllWeatherText() {
+            if (!window.weatherData) return;
+
+            let text = 'Qasim Weather Checker - Weather Report\n';
+            text += '='.repeat(50) + '\n\n';
+
+            const selectedDate = document.getElementById('dateInput').value;
+            const dateObj = new Date(selectedDate);
+            const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            window.weatherData.forEach(gov => {
+                text += `${gov.governorate} (${gov.city}) - ${dateStr}\n`;
+                text += `  High Temperature: ${gov.maxTemp}°C\n`;
+                text += `  Low Temperature: ${gov.minTemp}°C\n`;
+                text += `  Sky Description: ${gov.description}\n`;
+                text += '\n';
+            });
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
